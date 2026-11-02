@@ -98,11 +98,4 @@ NOTE: Questa documentazione sostituisce il report tecnico precedentemente pubbli
 link:https://docs.netapp.com/us-en/netapp-solutions-sap/["Soluzioni per i database SAP HANA su ONTAP"^] Le Best practice per la configurazione, la gestione e l'automazione delle soluzioni SAP sono disponibili nella pagina soluzioni SAP di NetApp.
 
 
-
-[[epic]]
-== EPIC
-
-link:https://docs.netapp.com/us-en/ontap-apps-dbs/epic/epic-overview.html["Best practice di EPIC su ONTAP"^] Una guida per comprendere le Best practice per implementare Epic on-premise e nel cloud, rispettando al contempo gli standard di configurazione per una corretta implementazione su ONTAP.
-
-
 NOTE: Questa documentazione sostituisce il report tecnico precedentemente pubblicato _TR-3923: Best practice NetApp per Epic_.

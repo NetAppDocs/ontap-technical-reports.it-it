@@ -23,8 +23,6 @@ indexpage:
       url: apps-dbs.html#postgresql
     - title: SAP HANA su ONTAP
       url: apps-dbs.html#sap-hana
-    - title: EPIC su ONTAP
-      url: https://docs.netapp.com/us-en/ontap-apps-dbs/epic/epic-overview.html
   - title: Data Protection, disaster recovery e business continuity
     links:
     - title: Configurazione e Best practice di SnapMirror
