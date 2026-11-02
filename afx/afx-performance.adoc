@@ -37,7 +37,7 @@ NOTE: Le prestazioni massime sono state raggiunte utilizzando più client che le
 | AFX 1K | ~35GB/s | ~10GB/s 
 
 
-| AFX 2K | ~35GB/s | ~17GB/s (+70% di aumento) 
+| AFX 2K | ~35GB/s | ~16GB/s (+60% di aumento) 
 |===
 
 NOTE: Per le stime di performance più aggiornate, contatta il tuo team di vendita NetApp.
@@ -223,7 +223,7 @@ Ancora più impressionanti sono i miglioramenti in uno dei principali punti crit
 
 Grazie alle modifiche introdotte in AFX ONTAP 9.18.1, le prestazioni di NFSv4.x per queste tipologie di carichi di lavoro sono migliorate in modo sostanziale e hanno ridotto il divario con le prestazioni di NFSv3 (entro il 15%).
 
-I nostri team di ingegneria delle prestazioni hanno confrontato le prestazioni dei benchmark standard per immagini AI, EDA e compilazione software, riscontrando notevoli miglioramenti rispetto alla precedente release di ONTAP.
+I nostri team di ingegneria delle prestazioni hanno confrontato le prestazioni dei benchmark standard di IA, EDA e compilazione software e hanno riscontrato notevoli miglioramenti rispetto alla versione precedente di ONTAP.
 
 *NetApp AFX – prestazioni di IO dei metadati NFSv4.1 in NetApp AFX*
 
