@@ -18,9 +18,15 @@ Per informazioni di base sul protocollo NFS e sulle pratiche consigliate, vedi l
 Gli script di benchmark NAS per la creazione dei volumi, la gestione delle LIF e l’ottimizzazione dei client sono disponibili nel link:https://github.com/whyistheinternetbroken/Benchmarking/tree/main/ONTAP["Benchmarking/ONTAP"^] repository.
 
 
+NOTE: Gli script presenti nel repository Benchmarking a cui si fa riferimento in questa pagina sono esempi della community e non sono supportati da NetApp. Esaminali e testali in un ambiente non di produzione prima di utilizzarli.
+
+
 
 [[performance-testing-considerations]]
 == Considerazioni sui test di prestazione
+
+
+WARNING: Le impostazioni presenti in questa pagina sono destinate ad ambienti di test delle prestazioni isolati. Alcune di esse riducono la sicurezza, incluse le regole di esportazione che concedono l'accesso di superutente, i permessi UNIX 777 e i comandi che richiedono privilegi diagnostici. Non applicare queste impostazioni ai sistemi di produzione senza prima averle verificate in base ai tuoi requisiti di sicurezza. Usa i privilegi diagnostici solo quando indicato in questa guida o dal supporto NetApp.
 
 I test di performance hanno generalmente lo scopo di individuare i limiti di ciò che un sistema può raggiungere in specifici scenari di carico di lavoro. Nella maggior parte dei casi, non è necessario modificare le impostazioni predefinite di ONTAP per ottenere buone prestazioni con la maggior parte dei carichi di lavoro, ma in alcuni casi potresti voler regolare alcune configurazioni per ottimizzare il sistema.
 
@@ -69,7 +75,10 @@ Le seguenti opzioni del server NFS sono state utilizzate per i benchmark interni
 | v4.1-trunking | Abilitato 
 
 
-| tcp-max-transfer-size | 262144 
+| tcp-max-xfer-size | 262144 
+
+
+| chown-mode | senza restrizioni 
 
 
 | v3-64bit-identifiers | Abilitato 
@@ -103,6 +112,8 @@ Le seguenti opzioni del server NFS sono state utilizzate per i benchmark interni
 |===
 *Il dominio ID NFSv4 può assumere qualsiasi valore, purché corrisponda a quello impostato sui client NFS.
 
+Le deleghe di lettura e scrittura sono disabilitate per impostazione predefinita e non si impostano nel comando.
+
 Per verificare il dominio ID NFSv4 sul client:
 
 [listing]
@@ -118,7 +129,7 @@ NOTE: Se questi comandi non funzionano, probabilmente non hai installato i pacch
 Il seguente comando CLI applica la configurazione del server NFS utilizzata per i benchmark interni delle prestazioni. Uno script che si connette al cluster tramite SSH e applica questa configurazione è disponibile all'indirizzo link:https://github.com/whyistheinternetbroken/Benchmarking/blob/main/ONTAP/NAS/configure-nfs-server.sh["ONTAP/NAS/configure-nfs-server.sh"^].
 
 
-NOTE: RDMA riduce la latenza e aumenta il throughput per la maggior parte dei carichi di lavoro, di circa il 10-30%. Per NFS su RDMA, vedi link:https://docs.netapp.com/us-en/ontap/nfs-rdma/index.html["Documentazione ONTAP NFS su RDMA"^].
+NOTE: Nei test di laboratorio di NetApp, RDMA ha ridotto la latenza e aumentato il throughput di circa il 10–30% per la maggior parte dei carichi di lavoro; i risultati variano in base al carico di lavoro e alla configurazione. Per NFS su RDMA, vedi link:https://docs.netapp.com/us-en/ontap/nfs-rdma/index.html["Documentazione ONTAP NFS su RDMA"^].
 
 [listing]
 ----
@@ -144,6 +155,9 @@ La sezione seguente illustra le considerazioni relative alla creazione e alla co
 ----
 set diag; vol create -vserver [SVM] -volume [name] -size [size] -junction-path [/path] -unix-permissions 777 -files-set-maximum true -maxdir-size 4G -is-large-size-enabled true -snapshot-policy none -autosize-mode grow_shrink -policy [data policy] -snapdir-access false
 ----
+
+NOTE: `-maxdir-size` può essere impostato su 4G nelle release precedenti, ma a partire da ONTAP 9.20.1, con il supporto per directory di grandi dimensioni, sono supportate directory più grandi del valore predefinito di 320MB (fino a circa 25 milioni di file). Il supporto per directory di grandi dimensioni è disabilitato per impostazione predefinita e SnapMirror Synchronous e SVM migrate non sono supportati sui volumi che lo usano. Vedi link:afx-limits.html["Massimi e limiti"].
+
 Impostazioni predefinite modificate:
 
 * policy di Snapshot disabilitata
@@ -167,12 +181,14 @@ Se il carico di lavoro crea molti file di grandi dimensioni (>1GB) in una singol
 ----
 AFX::> set advanced; vol modify -vserver [SVM] -volume [FlexGroup name] -workflow data
 ----
-Se il carico di lavoro è costituito da datastore VMware ospitati su un FlexGroup volume, disabilita l'opzione  `-gdd` (Distribuzione dati granulare). GDD non è supportato con l'offload di copia NFS per la virtualizzazione su AFX; vedi link:afx-architecture-feature-support.html#ontap-features-that-have-been-removedare-unsupported-with-afx["Funzionalità ONTAP che sono state rimosse o non sono supportate con AFX"].
+Se il workload è costituito da datastore VMware ospitati su un volume FlexGroup, crea il volume con Granular Data Distribution (GDD) disabilitato. GDD è abilitato per impostazione predefinita su AFX e non è supportato con l'offload della copia NFS per la virtualizzazione; vedi link:afx-architecture-feature-support.html#ontap-features-that-have-been-removedare-unsupported-with-afx["Funzionalità ONTAP che sono state rimosse o non sono supportate con AFX"].
 
 [listing]
 ----
-AFX::> set diag; vol modify -vserver [SVM] -volume [FlexGroup name] -granular-data disabled
+AFX::> set diag; vol create -vserver [SVM] -volume [FlexGroup name] -granular-data disabled [other options]
 ----
+Non è possibile disabilitare GDD su un volume esistente. L'esecuzione `volume rebalance start` su un volume con GDD disabilitato abilita GDD (`basic`), operazione che non può essere annullata.
+
 
 
 [[why-snapshots-are-disabled]]
@@ -346,12 +362,16 @@ aggr efficiency modify -aggregate data* -cross-volume-background-dedupe false -c
 
 aggr efficiency wise-tsse modify -aggregate data* -enable-workload-informed-tsse false
 ----
+Su AFX con ONTAP 9.19.1 e versioni successive, la deduplicazione globale viene eseguita tramite la deduplicazione in background tra volumi, quindi disattivando `-cross-volume-background-dedupe` disattivi anche la deduplicazione globale nell'intera Storage Availability Zone. Per confermare lo stato, esegui `storage aggregate efficiency global-dedupe show`.
+
 
 
 [[aggressive-readahead]]
 === Lettura anticipata aggressiva
 
 La prelettura aggressiva può aiutare a migliorare le prestazioni di lettura per carichi di lavoro specifici (come i file denominati in sequenza). La configurazione della funzionalità, le avvertenze e le statistiche sono trattate in link:afx-performance.html#aggressive-read-ahead["Lettura anticipata aggressiva"]. Vedi anche link:https://docs.netapp.com/us-en/ontap-afx/administer/additional-ontap-svm.html#cross-file-sequential-read["Lettura sequenziale tra file nell'amministrazione di AFX SVM"^].
+
+A partire da ONTAP 9.20.1, i nuovi volumi utilizzano per impostazione predefinita la lettura sequenziale adattiva tra file, che regola automaticamente il precaricamento per le directory con accesso sequenziale ai file, quindi in genere non è necessaria la regolazione manuale del readahead. I volumi creati prima dell'aggiornamento alla versione 9.20.1 mantengono l'impostazione esistente.
 
 [cols="1,1"]
 |===

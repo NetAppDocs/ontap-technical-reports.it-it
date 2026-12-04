@@ -11,7 +11,7 @@ summary: Questa pagina contiene gli ultimi aggiornamenti per NetApp AFX e verrà
 
 
 [role="lead"]
-Questa sezione contiene gli ultimi aggiornamenti per NetApp AFX e verrà aggiornata a ogni nuova versione. Torna a visitarla periodicamente per nuove informazioni, ma consulta anche link:https://docs.netapp.com/us-en/ontap-afx/release-notes/whats-new-9191.html["Note di rilascio di ONTAP 9.19.1 AFX"^].
+Questa sezione contiene gli ultimi aggiornamenti per NetApp AFX e verrà aggiornata a ogni nuova versione. Torna a consultarla periodicamente per nuove informazioni, ma dai un'occhiata anche a link:https://docs.netapp.com/us-en/ontap-afx/release-notes/whats-new-9201.html["Note di rilascio di ONTAP 9.20.1 AFX"^] e a link:https://docs.netapp.com/us-en/ontap-afx/release-notes/whats-new-9191.html["Note di rilascio di ONTAP 9.19.1 AFX"^].
 
 
 
@@ -20,7 +20,94 @@ Questa sezione contiene gli ultimi aggiornamenti per NetApp AFX e verrà aggiorn
 
 Ultima versione:
 
-ONTAP 9.19.1GA (a partire da agosto 2026)
+ONTAP 9.20.1RC1 (a dicembre 2026)
+
+
+
+[[ontap-9-20-1rc1]]
+=== ONTAP 9.20.1RC1
+
+Per l'elenco completo delle modifiche, consulta link:https://docs.netapp.com/us-en/ontap-afx/release-notes/whats-new-9201.html["Note di rilascio di ONTAP 9.20.1 AFX"^] e link:https://docs.netapp.com/us-en/ontap/release-notes/index.html["Novità di ONTAP 9.20.1"^].
+
+Nuove funzionalità e miglioramenti specifici di NetApp AFX:
+
+* link:afx-architecture-fabricpool.html["tiering FabricPool"] disponibile per impostazione predefinita sui cluster appena installati, con miglioramenti in termini di scalabilità, prestazioni e stabilità
+* link:afx-performance.html#nfsv3-mpio-9201["Letture Multipath IO (MPIO) per NFSv3"], precedentemente disponibile solo per NFSv4.1
+
+
+Nuove funzionalità e miglioramenti sia in ONTAP unificato che in NetApp AFX:
+
+*Protezione dei dati*
+
+* SnapMirror Synchronous e SnapMirror active sync aumentano la scalabilità da 400 a 600 volumi per coppia HA in ONTAP unificato. Su AFX, SnapMirror Synchronous aumenta a 600 volumi per cluster e SnapMirror active sync per NAS aumenta a 600 volumi sui cluster a 4 nodi.
+* SnapMirror Cloud rispristino in-place sul FlexVol volume originale
+* Gruppo di coerenza LockVault (gruppi di coerenza di origine non SnapLock in gruppi di coerenza di destinazione SnapLock for SnapVault)
+* Miglioramenti al disaster recovery di SVM, inclusi attributi selezionati `volume modify` sui volumi di destinazione SVM-DR con privilegio admin e risincronizzazione rapida facoltativa per i componenti di FlexGroup
+
+
+*Prestazioni e NAS*
+
+* link:afx-performance.html#aggressive-read-ahead["lettura sequenziale adattiva tra file"], che rileva automaticamente le directory che beneficiano del prefetching tra file e dimensiona il prefetching in base alla piattaforma
+* link:afx-limits.html["Supporto per directory di grandi dimensioni"] per un massimo di circa 25 milioni di file per directory (dimensione massima della directory: 4 GB; disabilitato per impostazione predefinita)
+* Query dei nomi normalizzati SMB per client Windows 11 24H2 e versioni successive, che riducono la latenza di apertura dei file
+* Space reclamation automatica per i datastore NFS di VMware tramite il plug-in NFS di NetApp per VMware VAAI, quando gli host ESXi 9.0 o versioni successive eseguono operazioni UNMAP
+* Conversione automatica da SID a ID UNIX per SVM connesse tramite LDAP (disabilitata per impostazione predefinita)
+
+
+*Volumi, FlexGroup e FlexCache*
+
+* link:afx-limits.html["FlexCache aumenta la scalabilità"] fino a 200 cache per origine e 50 cache write-back per origine
+* FlexCache metriche dei volumi per i dati scambiati tra i volumi FlexCache e i volumi di origine, riportate tramite l'API REST
+* Supporto NVFAIL con FlexCache volumi
+* link:afx-architecture-flexgroup.html#flexgroup-9201["Provisioning di FlexGroup migliorato"], con profili di storage standard e ad alte prestazioni
+* link:afx-architecture-flexgroup.html#flexgroup-9201["Calcolo dello spazio recuperabile"] prima di eliminare gli snapshot sui volumi FlexGroup
+* Eliminazione asincrona più rapida e space reclamation per i client NAS
+* File System Analytics preserva i tempi di accesso alle directory durante le scansioni e la navigazione in File System Explorer
+
+
+*Efficienza dello storage*
+
+* link:afx-architecture-storage-efficiency.html#storage-efficiency-9201["Miglioramenti allo strumento di pianificazione automatica della deduplicazione"], consentendo fino a 8 sessioni simultanee di deduplicazione in background per nodo quando è disponibile margine di I/O del client
+* link:afx-architecture-storage-efficiency.html#storage-efficiency-9201["Report sull'efficienza dello storage"] basato esclusivamente su dati riducibili (rapporto di riduzione dei dati)
+* link:afx-architecture-storage-efficiency.html#storage-efficiency-9201["Minore latenza in lettura e minore utilizzo della CPU"] dopo la migrazione dei dati dai sistemi AFF o FAS ad AFX (in ONTAP unificato, dopo la migrazione da sistemi senza tecnologia QuickAssist a sistemi che la supportano)
+
+
+*Sicurezza*
+
+* Le politiche di risposta degli snapshot di Autonomous Ransomware Protection (ARP/AI), inclusa una modalità di solo avviso che separa il rilevamento e l'invio di avvisi dagli snapshot gestiti da ARP
+* Gruppi di approvazione della verifica multi-amministratore che usano Microsoft Entra ID, ADFS, Active Directory o gruppi LDAP
+* Migrazione automatica delle chiavi di crittografia del volume quando è abilitato un gestore di chiavi esterno su un SVM di dati
+* Autenticazione SNMPv3 SHA-512
+
+
+*FPolicy e ONTAP S3*
+
+* Supporto FPolicy per gli eventi degli attributi estesi e delle etichette di sicurezza di NFSv4.2 e per gli eventi degli oggetti ONTAP S3
+* Eliminazione programmata dei bucket ONTAP S3 che contengono oggetti, con finestra di ripristino basata sulla conservazione
+* ONTAP S3: dimensione predefinita del bucket configurabile, bucket S3 NAS su volumi FlexCache con origini FlexVol (inclusa la copia lato server), migrazione SVM per SVM con bucket S3 NAS su volumi FlexVol e supporto iniziale del checksum S3
+
+
+*System Manager*
+
+* Avvisi di scadenza di certificati e password e avvisi AutoSupport aggiuntivi
+
+
+
+NOTE: L'aggiornamento dei cluster AFX a 32 nodi alle release ONTAP 9.20.1RC non è supportato. Attendi una release 9.20.1 approvata prima di aggiornare i cluster a 32 nodi.
+
+
+
+[[ontap-9-19-1-patch-releases]]
+=== Patch release di ONTAP 9.19.1
+
+* *ONTAP 9.19.1P3*: link:afx-architecture-fabricpool.html["tiering FabricPool"] è supportato per l'uso in produzione sui cluster ONTAP 9.19.1 appena installati, con StorageGRID o ONTAP S3 come livello di capacità.
+* *ONTAP 9.19.1P5*: link:afx-architecture-cluster-scale.html#cluster-scale-and-expansion["Set di funzionalità enterprise a 32 nodi"]. La qualifica estende i cluster AFX a 32 nodi dal set limitato di funzionalità di 9.19.1GA alla maggior parte delle funzionalità di ONTAP 9.19.1 e aggiunge il supporto per lo switch cluster Cisco Nexus 9808. Vedi link:afx-architecture-cluster-scale.html#32-node-feature-exceptions["Eccezioni alle funzionalità a 32 nodi"].
+
+
+
+
+[[ontap-9-19-1ga]]
+=== ONTAP 9.19.1GA
 
 Nuove funzionalità in NetApp AFX:
 
@@ -30,6 +117,7 @@ Nuove funzionalità in NetApp AFX:
 * link:afx-architecture-cluster-scale.html#cluster-scale-and-expansion["supporto per 32 nodi"] (vedi anche link:afx-limits.html["Massimi e limiti"])
 * link:afx-limits.html["Supporto per 32 PB"]
 * link:afx-limits.html["512 volumi costituenti per FlexGroup volume"]
+* link:afx-architecture-feature-support.html["SnapMirror active sync per NAS"] a livello SVM utilizzando NFS e SMB, per volumi FlexVol su cluster AFX a 4 nodi, con accesso in lettura-scrittura solo sul cluster primario
 
 
 
@@ -39,6 +127,9 @@ Nuove funzionalità in NetApp AFX:
 
 |===
 | Versione | Data | Cronologia delle versioni del documento 
+
+
+| Versione 1.2 | Dicembre 2026 | Questo report tecnico è stato aggiornato per le patch release di ONTAP 9.19.1 e ONTAP 9.20.1RC1. È stata aggiunta una pagina sul tiering di FabricPool, i dettagli del set di funzionalità enterprise a 32 nodi per 9.19.1P5, il supporto per Cisco Nexus 9808 e gli aggiornamenti di funzionalità, prestazioni e limiti di ONTAP 9.20.1. Sono state aggiornate le linee guida su hardware, efficienza dello storage, FlexGroup e benchmark, e sono stati apportati miglioramenti di accuratezza e chiarezza in tutto il documento. 
 
 
 | Versione 1.1 | Agosto 2026 | Aggiornato questo report tecnico per ONTAP 9.19.1GA. Copre le nuove funzionalità di AFX, la scalabilità a 32 nodi e 32PB, le prestazioni e l'hardware di AFX 1K e AFX 2K, il dimensionamento degli switch e degli shelf del cluster, i limiti della piattaforma aggiornati, una pagina con suggerimenti per i benchmark delle prestazioni e ulteriori link alla documentazione del prodotto. 

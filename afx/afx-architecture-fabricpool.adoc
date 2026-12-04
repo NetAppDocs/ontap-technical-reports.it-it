@@ -1,0 +1,99 @@
+---
+sidebar: sidebar 
+permalink: afx/afx-architecture-fabricpool.html 
+keywords: netapp afx, fabricpool, tiering, capacity tier, object store, storagegrid, ontap s3 
+summary: 'Scopri come funziona la suddivisione in livelli (tiering) di FabricPool su NetApp AFX, quali versioni la supportano e i requisiti e le limitazioni che la distinguono da ONTAP unificato.' 
+---
+= tiering FabricPool
+:allow-uri-read: 
+:icons: font
+:imagesdir: ../media/afx/
+
+
+[role="lead"]
+A partire da ONTAP 9.19.1P3, NetApp AFX supporta FabricPool per suddividere in livelli i dati inattivi (cold) dalla Storage Availability Zone a un livello di capacità di storage a oggetti a costo inferiore. FabricPool era disponibile come Technology Preview in ONTAP 9.19.1GA.
+
+
+
+[[release-support]]
+[[fabricpool-release-support]]
+== Supporto della release
+
+FabricPool su AFX è stato implementato in fasi:
+
+* *ONTAP 9.19.1GA*: Solo anteprima tecnologica. La funzionalità richiedeva un'attivazione esplicita e non era supportata per l'uso in produzione.
+* *ONTAP 9.19.1P3 e versioni successive*: supporto di produzione per FabricPool su AFX.
+* *ONTAP 9.20.1*: FabricPool è disponibile per impostazione predefinita su AFX, senza alcun passaggio di abilitazione separato, e include miglioramenti di scalabilità, prestazioni e stabilità. FabricPool richiede comunque un cluster appena installato con ONTAP 9.19.1 o versione successiva. Nessun dato viene sottoposto a tiering finché non configuri un archivio di oggetti e imposti una policy di tiering su ciascun volume; la policy di tiering predefinita è  `none`.
+
+
+
+
+[[how-fabricpool-differs-on-afx]]
+== In che modo FabricPool differisce su AFX
+
+FabricPool su AFX mantiene lo stesso comportamento di base di ONTAP unificato: il tiering è automatico, basato su policy e trasparente per i client, e i risparmi in termini di efficienza dello storage vengono preservati quando i dati si spostano tra i tier. Tuttavia, poiché AFX non ha aggregati fisici e i volumi si spostano tra i nodi senza copiare i dati, diversi aspetti di FabricPool funzionano in modo diverso.
+
+|===
+| Area | ONTAP unificato | NetApp AFX 
+
+
+| Ambito dell'archivio di oggetti | Configurato e collegato per aggregato | Configurato una sola volta per l'intero cluster; una configurazione dell'archivio di oggetti per cluster 
+
+
+| Allega workflow | `storage aggregate object-store attach` per aggregato | `cluster object-store config create` crea la configurazione e collega l'intero cluster in un unico passaggio 
+
+
+| Policy di tiering predefinita dopo l'associazione | Comunemente `snapshot-only` | `none`; devi impostare una policy di tiering su ciascun volume per eseguire il tiering dei dati 
+
+
+| Livelli di capacità supportati | StorageGRID, ONTAP S3 e provider di cloud pubblici | Solo StorageGRID e ONTAP S3 
+
+
+| Monitoraggio della temperatura | Per ogni blocco aggregato, con scansione di raffreddamento separata | Per blocco di volume, con raffreddamento integrato nella scansione di tiering 
+
+
+| Spostamenti di volume | I dati freddi sono di proprietà dell'aggregato di destinazione dopo uno spostamento | Gli spostamenti di volumi zero-copy lasciano gli oggetti sottoposti a tiering al loro posto nel tier di capacità 
+|===
+Per abilitare il tiering su un volume dopo che l'archivio di oggetti è stato configurato, imposta una policy di tiering:
+
+[listing]
+----
+AFX::> volume modify -vserver <svm> -volume <volume> -tiering-policy <auto|snapshot-only|all>
+----
+La capacità suddivisa in livelli viene riportata insieme alla capacità della zona di disponibilità dello storage in `cluster space show`.
+
+
+
+[[requirements]]
+[[fabricpool-requirements]]
+== Requisiti
+
+* FabricPool su AFX può essere configurato solo su cluster appena installati con ONTAP 9.19.1 o versioni successive. I cluster aggiornati da ONTAP 9.18.1 o versioni precedenti usano un formato dei blocchi su disco più vecchio e non possono abilitare FabricPool. Non esiste alcun percorso di upgrade del formato su disco.
+* Tutti i nodi del cluster devono eseguire una release compatibile con FabricPool. FabricPool non può essere creato su un cluster con versioni di release miste e i nodi che eseguono release precedenti non possono unirsi a un cluster con FabricPool abilitato.
+* Il livello di capacità deve essere NetApp StorageGRID o ONTAP S3.
+
+
+
+
+[[limitations-and-considerations]]
+[[fabricpool-limitations]]
+== Limitazioni e considerazioni
+
+* *Configurazione unidirezionale*: una volta creata la configurazione dell'archivio di oggetti, non è possibile eliminarla e il cluster non può essere scollegato dall'archivio di oggetti. Questo comportamento di scollegamento è identico a quello di ONTAP unificato.
+* *Ripristino*: Non puoi ripristinare un cluster con FabricPool configurato a una release che non supporta FabricPool su AFX.
+* *Singolo archivio di oggetti*: è supportata una sola configurazione di archivio di oggetti per cluster. FabricPool Mirror e MetroCluster non sono supportati.
+* *Cloud pubblico*: il tiering verso archivi di oggetti cloud pubblici (AWS, Azure, Google Cloud) non è supportato.
+* *Spostamenti di volumi*: Gli spostamenti di volumi ottimizzati (basati su copie) verso il livello di capacità non sono supportati. Gli spostamenti di volumi standard zero-copy sono supportati.
+* *Funzionalità di FabricPool non supportate*: l'etichettatura degli oggetti, i flussi di lavoro di reporting dei dati cloud (reporting dei dati inattivi) e il bilanciamento dello spazio del tier di capacità non sono supportati.
+* *Scalabilità del livello di capacità*: Lo spazio del livello di capacità si adatta al numero di nodi nel cluster. I cluster più piccoli hanno una dimensione massima del livello di capacità inferiore rispetto ai cluster più grandi.
+* *Automazione*: Gli script scritti per i comandi a livello di aggregato `storage aggregate object-store` in ONTAP unificato devono essere aggiornati per utilizzare i comandi dell'archivio di oggetti a livello di cluster su AFX.
+
+
+Per informazioni sui concetti di FabricPool e sulle policy di tiering, consulta link:https://docs.netapp.com/us-en/ontap/concepts/fabricpool-concept.html["FabricPool in ONTAP"^].
+
+[cols="1,1"]
+|===
+
+
+| link:afx-architecture-feature-support.html["Precedente: Modifiche al supporto delle funzionalità ONTAP"] | link:afx-architecture-flexgroup.html["Prossimamente: FlexGroup management improvements"] 
+|===

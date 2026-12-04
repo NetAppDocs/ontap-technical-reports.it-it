@@ -53,11 +53,24 @@ I cluster ONTAP unificati supportano fino a 24 nodi e ogni nodo aggiunto deve es
 
 image:image30.png["Immagine"]
 
-NetApp AFX supporta una scalabilità maggiore per i cluster. A partire dalla versione 9.19.1, i cluster AFX possono raggiungere 32 nodi in un singolo cluster. E poiché tutti i nodi possono vedere e accedere a tutti i dischi, possono condividere le performance e la capacità (fino a 32PB a partire da ONTAP 9.19.1) di tali unità, in modo che non vi siano mai risorse inutilizzate. Lo spostamento dei volumi non richiede copie, quindi ONTAP è in grado di spostare automaticamente i volumi sui nodi appena aggiunti per garantire un utilizzo uniforme dei nodi, mentre la capacità viene distribuita uniformemente tramite la Storage Availability Zone.
+NetApp AFX supporta una scalabilità maggiore per i cluster. A partire dalla versione 9.19.1, i cluster AFX possono raggiungere 32 nodi in un singolo cluster. In ONTAP 9.19.1GA, i cluster a 32 nodi supportano un set di funzionalità limitato. A partire da ONTAP 9.19.1P5, i cluster a 32 nodi supportano la maggior parte delle funzionalità di ONTAP 9.19.1 (vedi <<32-node-feature-exceptions>>). Inoltre, poiché tutti i nodi possono vedere e accedere a tutti i dischi, possono condividere le prestazioni e la capacità (fino a 32PB a partire da ONTAP 9.19.1) di tali unità, in modo che non vi siano mai risorse inutilizzate. Lo spostamento dei volumi non richiede copie, quindi ONTAP è in grado di spostare automaticamente i volumi sui nodi appena aggiunti per garantire un utilizzo uniforme dei nodi, mentre la capacità viene distribuita uniformemente tramite la Storage Availability Zone.
 
 *NetApp AFX – considerazioni aggiuntive sulla scala*
 
 image:image31.png["Immagine"]
+
+[[32-node-feature-exceptions]] === Eccezioni delle funzionalità a 32 nodi
+
+Le seguenti eccezioni si applicano ai cluster AFX con più di 8 nodi, fino a un massimo di 32 nodi, che eseguono ONTAP 9.19.1P5:
+
+* SnapMirror Synchronous è supportato su cluster fino a 24 nodi.
+* La mobilità dei dati SVM (SVM migrate) non è supportata.
+* I gruppi di coerenza, SnapLock, SnapMirror Cloud e Data Infrastructure Insights non sono qualificati a 32 nodi in ONTAP 9.19.1P5.
+
+
+SnapMirror active sync è supportato solo sui cluster AFX a 4 nodi in qualsiasi release; vedi link:afx-architecture-feature-support.html["Modifiche al supporto delle funzionalità ONTAP"].
+
+I cluster AFX 1K a 32 nodi con ONTAP 9.19.1RC0 devono essere aggiornati alla versione 9.19.1GA prima di poter eseguire l'aggiornamento alla versione 9.19.1P5. L'aggiornamento dei cluster a 32 nodi alle versioni ONTAP 9.20.1RC non è supportato; aspetta una versione 9.20.1 approvata.
 
 Per informazioni sulla dimensione massima del cluster, consulta la pagina link:afx-limits.html["Limiti"].
 

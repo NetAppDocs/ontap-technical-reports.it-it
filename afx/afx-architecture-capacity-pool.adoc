@@ -20,7 +20,7 @@ NetApp AFX sostituisce gli aggregati fisici per nodo con un'unica Storage Availa
 
 Unified ONTAP raggruppa i dischi in gruppi RAID e poi li combina in una struttura di capacità nota come aggregato. Questo aggregato è il modo in cui la capacità fisica viene presentata allo storage ed è il limite dello spazio disponibile per la creazione di volumi per fornire dati agli utenti finali. Ogni nodo deve avere almeno un aggregato assegnato e questi aggregati hanno un limite attuale di 800TB. Una volta raggiunto tale limite, non è più disponibile spazio per ulteriori scritture.
 
-Gli aggregati fisici possono anche presentare alcune sfide nella gestione della capacità, poiché gli amministratori dello storage a volte dovranno spostare manualmente i volumi per mantenere un equilibrio di capacità tra i nodi del cluster. Queste sfide possono anche essere amplificate quando si sfrutta un'architettura di volumi scale-out (come un volume FlexGroup). Gli aggregati possono anche variare in termini di dimensioni, numero di dischi, tipi di dischi, ecc., il che può anche creare alcune differenze di prestazioni quando si attraversano i nodi.
+Gli aggregati fisici possono anche presentare alcune difficoltà nella gestione della capacità, poiché a volte devi spostare manualmente i volumi per mantenere un equilibrio della capacità tra i nodi del cluster. Queste difficoltà possono anche amplificarsi quando utilizzi un'architettura di volumi scale-out (come un volume FlexGroup). Gli aggregati possono anche variare per dimensioni, numero di dischi, tipi di dischi e così via, creando anche alcune differenze di prestazioni man mano che attraversi i nodi.
 
 *Aggregati in ONTAP unificato*
 

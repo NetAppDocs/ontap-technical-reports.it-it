@@ -36,9 +36,31 @@ Inoltre, AFX abilita per impostazione predefinita il bilanciamento avanzato dell
 
 image:image23.png["Immagine"]
 
+
+
+[[flexgroup-changes-in-ontap-9-20-1]]
+[[flexgroup-9201]]
+== FlexGroup modifiche in ONTAP 9.20.1
+
+ONTAP 9.20.1 aggiunge i profili di storage al provisioning di FlexGroup. Specifica `-storage-profile` con `volume create` (o l'impostazione del profilo di storage in System Manager e l'API REST) per scegliere uno dei due profili:
+
+* *standard* -- Il comportamento AFX esistente. ONTAP crea 10 costituenti per nodo e riduce tale numero per volumi FlexGroup più piccoli, in modo che ogni costituente soddisfi la dimensione minima consigliata di 100 GB.
+* *prestazioni* -- ONTAP crea sempre tutti e 10 i costituenti per nodo, quindi il volume FlexGroup deve essere di almeno 100 GB × 10 × il numero di nodi (ad esempio, 4 TB in un cluster a 4 nodi). La creazione di volumi al di sotto di queste dimensioni non riesce, anziché usare un numero inferiore di costituenti. ONTAP associa inoltre un gruppo di criteri QoS predefinito con una soglia minima di throughput e nessun limite massimo, in modo che il volume venga prioritizzato in caso di contesa. Questo profilo non può essere combinato con un gruppo di criteri QoS personalizzato.
+
+
+In ONTAP 9.20.1, il profilo di storage viene impostato al momento della creazione e non può essere modificato successivamente.
+
+ONTAP 9.20.1 calcola anche quanto spazio verrebbe recuperato eliminando un set di snapshot su un volume FlexGroup. Usa `volume snapshot compute-reclaimable`, l'azione *Calcola spazio recuperabile* in System Manager oppure l'API REST, che esegue il calcolo come processo asincrono. Tieni presente quanto segue:
+
+* Il risultato è lo spazio liberato eliminando contemporaneamente tutte le istantanee specificate, non la somma dei valori individuali di ciascuna istantanea.
+* Una richiesta può includere fino a 256 snapshot e per ogni volume può essere eseguito un solo calcolo alla volta.
+* I calcoli non sono supportati sui volumi di origine o cache di FlexCache.
+* Tutti i nodi del cluster devono eseguire ONTAP 9.20.1.
+
+
 [cols="1,1"]
 |===
 
 
-| link:afx-architecture-feature-support.html["Precedente: Modifiche al supporto delle funzionalità ONTAP"] | link:afx-architecture-volume-moves.html["Successivo: spostamento dei volumi"] 
+| link:afx-architecture-fabricpool.html["Precedente: FabricPool tiering"] | link:afx-architecture-volume-moves.html["Successivo: spostamento dei volumi"] 
 |===

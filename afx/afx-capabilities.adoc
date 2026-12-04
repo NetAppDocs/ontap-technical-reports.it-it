@@ -44,7 +44,7 @@ Alcune differenze chiave tra le reti includono:
 [[security]]
 == Sicurezza
 
-NetApp AFX utilizza ONTAP, il che significa che si avvale della stessa sicurezza di ONTAP. Tutti i cryptomod sono identici, pertanto anche le certificazioni di sicurezza saranno identiche una volta completati i processi di certificazione. NetApp AFX sfrutta inoltre lo stesso supporto per i cifrari di sicurezza di ONTAP.
+NetApp AFX esegue ONTAP, il che significa che utilizza la stessa sicurezza di ONTAP. NetApp AFX utilizza gli stessi moduli crittografici di ONTAP unificato. Poiché la convalida FIPS 140 si applica al modulo crittografico anziché al prodotto, contatta il tuo account team di NetApp per conoscere l'attuale stato della certificazione di NetApp AFX. NetApp AFX utilizza inoltre lo stesso supporto per i cifrari di sicurezza di ONTAP unificato.
 
 Inoltre, NetApp AFX supporta molte delle funzionalità di sicurezza fornite da unified ONTAP, tra cui (a titolo esemplificativo ma non esaustivo):
 
@@ -70,7 +70,13 @@ Per informazioni sulle certificazioni che unified ONTAP ha ricevuto (nonché su 
 
 NetApp AFX sfrutta le stesse tecnologie di snapshot e replica di unified ONTAP, senza modifiche sostanziali al funzionamento di queste funzionalità. Infatti, AFX può replicare da e verso sistemi unified ONTAP con le stesse link:https://docs.netapp.com/us-en/ontap/data-protection/compatible-ontap-versions-snapmirror-concept.html["regole e configurazioni"^] che già conoscete.
 
-L'unica eccezione in AFX per la replica riguarda i volumi FlexGroup che vengono replicati verso un sistema ONTAP unificato. In tal caso, il sistema ONTAP unificato di destinazione deve eseguire ONTAP 9.16.1 o versioni successive per fornire il supporto per Advanced Capacity Balancing.
+AFX presenta alcune considerazioni relative alla replica:
+
+* FlexGroup volumi replicati in un sistema ONTAP unificato richiedono che la destinazione esegua ONTAP 9.16.1 o versione successiva per il supporto di Advanced Capacity Balancing.
+* SnapMirror active sync supporta i volumi FlexVol solo su cluster AFX a 4 nodi.
+* SnapMirror Synchronous è supportato sui cluster AFX con un massimo di 24 nodi e non è supportato sui volumi con il supporto per directory di grandi dimensioni abilitato.
+* Per altri limiti relativi a cluster più grandi, vedere link:afx-architecture-cluster-scale.html#32-node-feature-exceptions["Eccezioni alle funzionalità a 32 nodi"].
+
 
 
 

@@ -54,6 +54,8 @@ La funzionalità di spostamento dei volumi zero-copy di NetApp AFX significa che
 
 In NetApp AFX con ONTAP 9.18.1 e versioni successive, l'utilizzo di nodo, coppia HA e volume viene costantemente monitorato, mentre i dati sulle performance vengono raccolti e analizzati. Se l'utilizzo di un nodo esce dalle soglie definite, ONTAP selezionerà automaticamente un volume da spostare su un nodo meno utilizzato, al fine di mantenere performance bilanciate nell'intero cluster.
 
+A partire da ONTAP 9.20.1, i cluster ONTAP AFF unificati possono anche ribilanciare automaticamente i volumi FlexVol in base allo spazio e alle prestazioni (ribilanciamento intra-cluster). Poiché questi spostamenti copiano i dati tra gli aggregati, richiedono più tempo e spazio libero sulla destinazione. AFX non utilizza questa funzionalità: i suoi spostamenti di volumi non copiano i dati e la Storage Availability Zone condivide già la capacità tra tutti i nodi, quindi AFX bilancia i volumi esclusivamente in base alle prestazioni.
+
 *Movimenti di volume guidati dalle prestazioni in NetApp AFX – un elevato utilizzo innesca un movimento di volume*
 
 image:image28.png["Immagine"]

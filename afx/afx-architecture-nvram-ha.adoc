@@ -22,7 +22,7 @@ ONTAP utilizza NVRAM come staging per proteggere le scritture in entrata in un c
 
 Il contenuto della NVRAM viene inoltre costantemente replicato tra le coppie HA, il che contribuisce ulteriormente a proteggere la coerenza dei dati, perché in caso di guasto di un nodo, il contenuto della NVRAM verrà conservato sul nodo rimanente e scritto su disco.
 
-Nei cluster ONTAP unificati, le schede NVRAM tra le coppie HA sono collegate direttamente tra loro. NetApp AFX sposta la replica NVRAM nella rete di backend del cluster. Di conseguenza, i nodi partner HA non hanno un requisito di distanza così stringente per i nodi. Invece, le coppie HA possono essere separate fino alla distanza massima consentita da ethernet.
+Nei cluster ONTAP unificati, le schede NVRAM tra le coppie HA sono collegate direttamente tra loro. NetApp AFX sposta la replica NVRAM nella rete di cluster back-end. Di conseguenza, i nodi partner HA non hanno un requisito di distanza così rigido. Invece, i partner HA possono trovarsi in rack o file diversi, entro le distanze di cavo e fibra ottica supportate dagli switch del cluster back-end. Per il cablaggio supportato, vedi link:https://docs.netapp.com/us-en/ontap-afx/install-setup/afx-cable-overview.html["Documentazione cablaggio AFX"^] e link:https://hwu.netapp.com["Hardware Universe"^].
 
 *Replica NVRAM NetApp AFX*
 
@@ -55,7 +55,7 @@ Con NetApp AFX, i failover dei nodi assumono comportamenti leggermente diversi.
 
 * Poiché i nodi non possiedono dischi e non esistono aggregati fisici, un failover di un nodo non richiederà il trasferimento di tali risorse. Invece, solo le interfacce di rete e la proprietà dei volumi vengono trasferite agli altri nodi.
 * Le operazioni di commit sulla NVRAM avvengono ancora, ma tramite la rete HA anziché tramite una connessione diretta.
-* Una volta che i volumi hanno eseguito il failover iniziale sul nodo partner, AFX ridistribuirà i volumi sugli altri nodi rimanenti del cluster. Ciò è reso possibile dallo spostamento dei volumi senza copia.
+* Una volta che i volumi hanno eseguito il failover iniziale al nodo partner, AFX ridistribuirà i volumi sugli altri nodi rimanenti del cluster. Ciò è reso possibile dagli spostamenti di volumi zero-copy.
 * Quando il nodo viene ripristinato, i volumi verranno spostati nuovamente sul nodo originale.
 
 

@@ -79,7 +79,7 @@ NetApp AFX utilizza ancora switch di cluster backend per la comunicazione intrac
 
 * Supporto 400GbE
 * Nuova VLAN HA
-* Per ulteriori informazioni, vedere il link:https://www.cisco.com/site/us/en/products/collateral/networking/switches/nexus-9000-series-switches/nexus-9300-gx2-series-fixed-switches-data-sheet.html["Scheda tecnica degli switch Cisco"^].
+* Per ulteriori informazioni, consulta link:https://www.cisco.com/site/us/en/products/collateral/networking/switches/nexus-9000-series-switches/nexus-9300-gx2-series-fixed-switches-data-sheet.html["Scheda tecnica di Cisco Nexus 9300-GX2"^] (9332D-GX2B e 9364D-GX2A) e link:https://www.cisco.com/c/en/us/products/collateral/switches/nexus-9000-series-switches/nexus9800-series-switches-ds.html["Scheda tecnica di Cisco N9800 Series"^] (9808).
 
 
 *Switch cluster NetApp AFX*
@@ -121,13 +121,18 @@ Numero di porte per switch:
 | Compatibile con 64 porte (62 utilizzabili dopo ISL) | Cisco Nexus 9364D-GX2A (2U, 64 x 400GbE) 
 
 
-| Più di 64 porte | Cisco Nexus 9808, o come specificato in link:https://hwu.netapp.com["Hardware Universe"^] 
+| Più di 64 porte | Cisco Nexus 9808 (ONTAP 9.19.1P5 e versioni successive), o come specificato in link:https://hwu.netapp.com["Hardware Universe"^] 
 |===
+
+NOTE: Il Cisco Nexus 9808 è supportato in ONTAP 9.19.1P5 e versioni successive. Le versioni precedenti di ONTAP 9.19.1 supportano solo Cisco Nexus 9332D-GX2B e 9364D-GX2A.
+
 
 
 ==== cluster a 32 nodi
 
 Un cluster a 32 nodi (il numero massimo di nodi attuale; vedi link:afx-limits.html["Massimi e limiti"]) consuma 32 × porte 400GbE per switch su AFX 1K e 96 × porte 400GbE per switch su AFX 2K (32 × 3), prima degli shelf.
+
+I cluster a 32 nodi richiedono un rapporto nodo-shelf non superiore a 4:1 con unità TLC (almeno 8 shelf) o 2:1 con unità QLC (almeno 16 shelf). Il numero di shelf nelle tabelle seguenti presuppone unità TLC. Un cluster AFX 1K a 32 nodi con unità QLC richiede almeno 64 porte switch (32 porte nodo più 32 porte shelf), superando le 62 porte utilizzabili del Cisco Nexus 9364D-GX2A.
 
 |===
 | Switch | AFX 1K (32 nodi) | AFX 2K (32 nodi) 
@@ -168,9 +173,9 @@ Per i modelli di switch e i limiti più recenti supportati, vedi link:https://hw
 
 NetApp AFX attualmente supporta solo SSD NVMe collegati nei seguenti formati:
 
-* 15,3 TB
-* 30,1 TB
-* 60,6 TB
+* 15,3 TB (TLC)
+* 30.6TB (QLC)
+* 61.4TB (QLC)
 
 
 
@@ -178,7 +183,7 @@ NetApp AFX attualmente supporta solo SSD NVMe collegati nei seguenti formati:
 [[tlc-vs-qlc]]
 === TLC vs. QLC
 
-NetApp AFX può utilizzare sia i tipi di flash TLC che QLC. I drive da 15.3TB sono modelli TLC, mentre i drive superiori a 30.1TB saranno QLC. Indipendentemente dal tipo di supporto, è possibile soddisfare gli standard di performance della certificazione NVIDIA SuperPod.
+NetApp AFX può utilizzare sia memorie flash TLC che QLC. Le unità da 15,3 TB sono modelli TLC, mentre le unità da 30,6 TB e 61,4 TB sono QLC. Le unità TLC e QLC non possono essere utilizzate insieme in un cluster AFX e le capacità delle unità non possono essere combinate nella Storage Availability Zone. Sia le configurazioni TLC sia quelle QLC possono soddisfare i requisiti di performance dello storage di NVIDIA DGX SuperPOD. Nei test di NetApp, le configurazioni AFX 1K con uno o due shelf TLC, oppure due shelf QLC, hanno superato i requisiti per una scalable unit di DGX SuperPOD. Per le configurazioni convalidate, consulta link:https://www.netapp.com/pdf.html?item=%2Fmedia%2F159595-nva-1184-superpod-gb300-afx-design-guide.pdf["NVA-1184: NetApp sistemi di storage AFX con NVIDIA DGX SuperPOD e sistemi NVIDIA DGX GB300"^] e link:https://www.netapp.com/pdf.html?item=%2Fmedia%2F159592-nva-1185-superpod-b300-afx-design-guide.pdf["NVA-1185: NetApp sistemi di storage AFX con NVIDIA DGX SuperPOD e NVIDIA DGX B300 Systems"^].
 
 Tutte le unità utilizzate con NetApp AFX sono unità ad alte prestazioni e sia QLC che TLC offrono prestazioni pressoché identiche in lettura. QLC è leggermente inferiore in scrittura rispetto a TLC e può subire un livellamento dell'usura leggermente maggiore con carichi di lavoro ad alta intensità di scrittura.
 

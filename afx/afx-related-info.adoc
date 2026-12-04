@@ -15,6 +15,7 @@ Per ulteriori informazioni sul contenuto di questo documento, consultare i segue
 
 * link:https://hwu.netapp.com/["Hardware Universe"]
 * link:https://docs.netapp.com/us-en/ontap-afx/index.html["Documentazione AFX"]
+* link:https://docs.netapp.com/us-en/ontap-afx/release-notes/whats-new-9201.html["Novità di ONTAP 9.20.1 per i sistemi di storage AFX"]
 * link:https://docs.netapp.com/us-en/ontap-afx/release-notes/whats-new-9191.html["Novità di ONTAP 9.19.1 per i sistemi di storage AFX"]
 * link:https://www.netapp.com/afx/["Pagina prodotto AFX"]
 * link:https://www.netapp.com/blog/afx-scalable-secure-ai-data-infrastructure/["Costruire un'impresa basata sull'intelligenza artificiale: perché l'infrastruttura è importante"]

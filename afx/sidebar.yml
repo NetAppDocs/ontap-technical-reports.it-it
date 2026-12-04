@@ -24,6 +24,8 @@ entries:
     url: "/afx/afx-architecture-storage-efficiency.html"
   - title: Modifiche al supporto delle funzionalità ONTAP
     url: "/afx/afx-architecture-feature-support.html"
+  - title: tiering FabricPool
+    url: "/afx/afx-architecture-fabricpool.html"
   - title: Miglioramenti della gestione FlexGroup
     url: "/afx/afx-architecture-flexgroup.html"
   - title: Spostamenti di volume

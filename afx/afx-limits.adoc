@@ -44,7 +44,8 @@ Per i limiti più recenti, vedere link:http://hwu.netapp.com/["Hardware Universe
 
  a| 
 * 8 (9.17.1)
-* 32 (9.19.1GA)
+* 32 (9.19.1GA, set di funzionalità limitato; aggiorna alla versione 9.19.1P5 o successiva per un supporto più ampio delle funzionalità; vedi link:afx-architecture-cluster-scale.html["scalabilità del cluster"])
+* 32 (9.19.1P5, la maggior parte delle funzionalità; vedi link:afx-architecture-cluster-scale.html#32-node-feature-exceptions["Eccezioni alle funzionalità a 32 nodi"])
 
 
 
@@ -56,7 +57,7 @@ Per i limiti più recenti, vedere link:http://hwu.netapp.com/["Hardware Universe
 * 2PB (9.17.1)
 * 3PB (9.18.1RC1)
 * 16PB (rilascio 9.18.1GA)
-* 20PB (9.19.1RC0)
+* 20PB (9.19.1RC0, una versione preliminare limitata per cluster AFX 1K a 32 nodi)
 * 32PB (9.19.1GA)
 
 
@@ -127,6 +128,7 @@ Per i limiti più recenti, vedere link:http://hwu.netapp.com/["Hardware Universe
  a| 
 * ~4 milioni (FlexVol)
 * ~2 milioni (FlexGroup)
+* ~25 milioni (9.20.1 e versioni successive, con maxdirsize impostato su 4GB)**
 
 
 
@@ -196,23 +198,52 @@ Per i limiti più recenti, vedere link:http://hwu.netapp.com/["Hardware Universe
 
 | Numero massimo di FlexCache per origine  a| 
 * 100
+* 200 (9.20.1 e versioni successive)
 
  a| 
 * 100
+* 200 (9.20.1 e versioni successive)
+
+
+
+
+| Numero massimo di write-back FlexCache per origine  a| 
+* 10
+* 50 (9.20.1 e versioni successive)
+
+ a| 
+* 10
+* 50 (9.20.1 e versioni successive)
 
 
 
 
 | Numero massimo di FlexCache (nodo)  a| 
 * 400
+* 2,500 (9.20.1 e versioni successive)
 
  a| 
 * 400
 
 
+
+
+| SnapMirror Synchronous e volumi SnapMirror active sync  a| 
+* 400 per coppia HA
+* 600 per coppia HA (9.20.1 e versioni successive)
+
+ a| 
+* 400 per cluster
+* 600 per cluster (9.20.1 e versioni successive; SnapMirror active sync per NAS solo su cluster a 4 nodi)
+
+
 |===
 [role="small"]
 _*FlexGroup la dimensione massima sarà limitata a 32PB di spazio fisico._
+
+_**Il supporto per directory di grandi dimensioni è disabilitato per impostazione predefinita. Richiede l'abilitazione del trasferimento dell'indice della directory pubblica e l'aumento di maxdirsize del volume dai 320MB predefiniti a 4GB. SnapMirror Synchronous, SVM migrate e la replica logica della directory non sono supportati nei volumi con questa funzionalità abilitata._
+
+ONTAP 9.20.1 non modifica i limiti massimi di NetApp per il numero di nodi AFX, la capacità totale, il numero di shelf o il numero di unità disco.
 
 [cols="1,1"]
 |===

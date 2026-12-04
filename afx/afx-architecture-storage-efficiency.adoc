@@ -32,6 +32,13 @@ Poiché NetApp AFX rimuove gli aggregati fisici e sposta la gestione della capac
 
 A partire da ONTAP 9.19.1, AFX supporta un dominio di deduplicazione globale a livello di Storage Availability Zone, quindi tutti i blocchi duplicati nel pool di storage del cluster vengono trattati allo stesso modo.
 
+La deduplicazione globale viene eseguita nell'ambito della deduplicazione in background tra volumi. La deduplicazione inline continua a funzionare all'interno di un volume e dell'aggregato di un nodo, quindi il risparmio tra nodi si manifesta dopo l'esecuzione della deduplicazione in background. Tieni presente quanto segue:
+
+* I volumi crittografati non sono idonei alla deduplicazione globale in ONTAP 9.19.1.
+* Per partecipare, i volumi devono avere la deduplicazione in background tra volumi abilitata.
+* I risparmi derivanti dalla deduplicazione globale sono inclusi nei risparmi complessivi delle Storage Availability Zone e non sono riportati separatamente.
+
+
 *NetApp AFX – Dominio di deduplicazione globale (ONTAP 9.19.1)*
 
 image:image18.png["Immagine"]
@@ -53,6 +60,19 @@ La tabella seguente confronta il comportamento della capacità per i dati duplic
 
 | Quattro copie dello stesso file da 10GB, 4 volumi diversi, 4 aggregati diversi (unified ONTAP) o 4 nodi diversi (AFX); deduplicazione tra volumi abilitata | 40 GB | 40 GB | 10 GB 
 |===
+
+
+[[storage-efficiency-changes-in-ontap-9-20-1]]
+[[storage-efficiency-9201]]
+== Modifiche all'efficienza dello storage in ONTAP 9.20.1
+
+ONTAP 9.20.1 include le seguenti modifiche all'efficienza dello storage sia per ONTAP unificato che per NetApp AFX:
+
+* *Rapporto di riduzione dei dati basato sui dati riducibili* -- ONTAP segnala i dati riducibili logici e fisici (dati compressi o deduplicati correttamente) e un rapporto di riduzione dei dati che esclude i dati che non è stato possibile ridurre. Il rapporto viene visualizzato in `volume efficiency show-savings`, `storage availability-zone show`, nell'API REST e nelle viste della capacità di System Manager. I rapporti a livello di volume e di aggregato non includono i risparmi derivanti dalla deduplicazione globale; i rapporti a livello di Storage Availability Zone e di cluster includono tutti i risparmi. I comandi legacy `df -S` e `sis` sono sostituiti dalla famiglia di comandi `volume efficiency`, quindi aggiorna tutti gli script che ne analizzano l'output.
+* *Miglioramenti allo scheduler di deduplicazione automatica* -- La deduplicazione in background può eseguire fino a 8 sessioni simultanee per nodo (rispetto alle 4 precedenti) quando vi è margine di I/O del client, consentendo di ottenere risparmi più rapidamente. Questa modifica è abilitata per impostazione predefinita e non aggiunge nuovi comandi.
+* *Letture più veloci dopo la migrazione* -- Quando i dati compressi su sistemi senza QuickAssist Technology (come AFF A400) vengono spostati in AFX, ONTAP converte i blocchi compressi meno recenti nel file system attivo per ridurre la latenza di lettura e l'utilizzo della CPU. ONTAP potrebbe espandere un volume migrato (in base al risparmio di compressione più un buffer del 5%) per evitare di esaurire lo spazio durante la conversione. I dati presenti solo negli snapshot non possono essere convertiti.
+
+
 [cols="1,1"]
 |===
 

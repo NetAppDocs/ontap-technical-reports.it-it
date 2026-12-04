@@ -18,33 +18,33 @@ NetApp AFX utilizza gruppi RAID-TEC più grandi con un numero inferiore di unit�
 [[larger-raid-groups-fewer-parity-drives]]
 == Gruppi RAID più grandi, meno unità di parità
 
-ONTAP offre una combinazione di protezione dei dati e prestazioni per i dischi tramite gruppi RAID, in particolare RAID-TEC, che offre una tripla protezione di parità in caso di guasti dei dischi. RAID-TEC può resistere fino a tre guasti simultanei di unità in un gruppo RAID. In unified ONTAP, i gruppi RAID hanno un numero massimo di 28 dischi, di cui 3 utilizzati per la parità e 1 riservato come spare. Di conseguenza, 24 dei 28 dischi vengono utilizzati per le operazioni sui dati/stripe RAID.
+ONTAP offre una combinazione di protezione dei dati e prestazioni per i dischi tramite gruppi RAID, in particolare RAID-TEC, che offre una protezione a tripla parità in caso di guasti dei dischi. RAID-TEC può resistere fino a tre guasti simultanei di unità in un gruppo RAID. In ONTAP unificato, ogni nodo crea i propri gruppi RAID a partire dalle unità di sua proprietà, con 3 unità di parità per ciascun gruppo RAID-TEC, e mantiene anche almeno un'unità di riserva al di fuori dei propri gruppi RAID. Ogni nodo proprietario di unità utilizza quindi unità sia per la parità sia come unità di riserva.
 
 *Gruppi RAID ONTAP unificati*
 
 image:image14.png["Immagine"]
 
-NetApp AFX continua a sfruttare RAID-TEC, ma aumenta la dimensione del gruppo RAID a 96 unità, richiedendo solo 3 unità di parità e 1 di riserva. Gruppi RAID più grandi offrono prestazioni complessive superiori, mentre il rischio di guasti alle unità è ridotto al minimo grazie a una combinazione di bassi tassi di guasto per gli SSD, operazioni distribuite in modo più uniforme su un set più ampio di unità e miglioramenti alla ricostruzione delle unità dati dalla parità in NetApp AFX.
+NetApp AFX continua a sfruttare RAID-TEC, ma aumenta la dimensione del gruppo RAID a 96 unità, con 3 unità di parità per gruppo RAID e una singola unità di riserva condivisa dall'intera Storage Availability Zone. I gruppi RAID più grandi offrono prestazioni complessive superiori, mentre l'esposizione ai guasti delle unità è ridotta al minimo grazie a una combinazione di bassi tassi di guasto degli SSD, operazioni distribuite in modo più uniforme su un insieme più ampio di unità e miglioramenti alla ricostruzione delle unità dati dalla parità in NetApp AFX.
 
 *NetApp AFX Storage Availability Zone gruppo RAID*
 
 image:image15.png["Immagine"]
 
-La tabella seguente fornisce una stima della capacità raw utilizzabile per 84 dischi in ONTAP unificato e NetApp AFX, con diverse dimensioni delle unità.
+La tabella seguente fornisce una stima della capacità raw utilizzabile per 96 unità (quattro shelf completamente popolati) in un cluster ONTAP unificato a 4 nodi, con uno shelf, un gruppo RAID-TEC e un'unità di riserva per nodo, e in un cluster NetApp AFX.
 
-*Confronto approssimativo della capacità raw, 84 unità – Unified ONTAP e NetApp AFX*
+*Confronto approssimativo della capacità raw, 96 unità – Unified ONTAP e NetApp AFX*
 
 |===
 | Dimensioni dell'unità | Capacità raw approssimativa (Unificata) | Capacità raw approssimativa (AFX) 
 
 
-| 15,3 TB | ~1101,6TB | ~1224TB (+122,4TB) 
+| 15,3 TB | ~1224TB | ~1407,6TB (+183,6TB) 
 
 
-| 30,6 TB | ~2203,2TB | ~2448TB (+244,7TB) 
+| 30,6 TB | ~2448TB | ~2815,2TB (+367,2TB) 
 
 
-| 60,1 TB | ~4327,2TB | ~4808TB (+480,8TB) 
+| 61,4 TB | ~4912TB | ~5648,8TB (+736,8TB) 
 |===
 Inoltre, la gestione dei gruppi RAID è automatizzata da ONTAP, che consente di aggiungere i dischi appena inseriti a gruppi RAID esistenti o nuovi senza l'intervento dell'amministratore. ONTAP gestisce anche lo spostamento dei volumi tra i nodi senza la necessità di copiare i dati.
 
